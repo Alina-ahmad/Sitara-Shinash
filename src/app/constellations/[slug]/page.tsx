@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,7 +12,7 @@ import DSALab from "@/components/DSALab";
 const Constellation3D = dynamic(() => import("@/components/Constellation3D"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[600px] items-center justify-center rounded-xl bg-slate-950 text-amber-300">
+    <div className="flex h-[600px] items-center justify-center rounded-xl bg-night text-accent">
       Preparing your night sky...
     </div>
   ),
@@ -151,7 +152,7 @@ export default function ConstellationPage() {
   // Initial loading state.
   if (loading && !data) {
     return (
-      <main className="min-h-screen bg-slate-950 p-6 text-white">
+      <main className="min-h-screen bg-night p-6 text-ink">
         <p>Loading the sky...</p>
       </main>
     );
@@ -160,8 +161,8 @@ export default function ConstellationPage() {
   // Error or empty state.
   if (!data || data.stars.length === 0) {
     return (
-      <main className="min-h-screen bg-slate-950 p-6 text-white">
-        <p className="text-red-400">{error || "No stars found."}</p>
+      <main className="min-h-screen bg-night p-6 text-ink">
+        <p className="text-danger">{error || "No stars found."}</p>
         <Link href="/login" className="underline">Go to login</Link>
       </main>
     );
@@ -169,22 +170,22 @@ export default function ConstellationPage() {
 
   const seen = order.slice(0, step);
   const button =
-    "rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <main className="min-h-screen bg-slate-950 p-4 text-slate-100 md:p-6">
+    <main className="min-h-screen bg-night p-4 text-ink md:p-6">
       {/* HEADER */}
       <header className="mb-6">
-        <p className="text-sm uppercase tracking-widest text-amber-400">
+        <p className="text-sm uppercase tracking-widest text-accent">
           Sitara Shinash · Night Sky
         </p>
-        <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{data.name}</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">{data.name}</h1>
+        <p className="mt-2 text-sm text-muted">
           Explore the constellation, discover its stars, and understand the algorithms
           behind the night sky.
         </p>
         {/* {loading && (
-          <p className="mt-2 text-xs text-amber-300">Updating constellation data...</p>
+          <p className="mt-2 text-xs text-accent">Updating constellation data...</p>
         )} */}
       </header>
 
@@ -193,13 +194,13 @@ export default function ConstellationPage() {
         {/* LEFT: 3D EXPLORATION */}
         <section className="min-w-0 md:sticky md:top-5">
           <div className="mb-3">
-            <h2 className="text-lg font-bold text-white">3D Sky Exploration</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-lg font-bold text-ink">3D Sky Exploration</h2>
+            <p className="text-xs text-muted">
               Rotate, zoom, pan, and click individual stars.
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-800">
+          <div className="overflow-hidden rounded-2xl border border-panel/15">
             <Constellation3D
               stars={data.stars}
               lines={data.lines}
@@ -215,9 +216,9 @@ export default function ConstellationPage() {
               ["Total Stars", data.stars.length],
               ["Connections", data.lines.length],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-slate-800 bg-slate-900 p-3">
-                <p className="text-xs text-slate-400">{label}</p>
-                <p className="mt-1 text-xl font-bold text-amber-300">{value}</p>
+              <div key={label} className="rounded-xl border border-panel/15 bg-panel/5 p-3">
+                <p className="text-xs text-muted">{label}</p>
+                <p className="mt-1 text-xl font-bold text-accent">{value}</p>
               </div>
             ))}
           </div>
@@ -226,24 +227,24 @@ export default function ConstellationPage() {
         {/* RIGHT: INFORMATION DASHBOARD */}
         <section className="min-w-0 space-y-5">
           {/* SELECTED STAR */}
-          <div className="rounded-2xl border border-amber-400/20 bg-slate-900 p-5">
-            <p className="text-xs uppercase tracking-widest text-amber-400">Star Information</p>
+          <div className="rounded-2xl border border-accent/20 bg-panel/5 p-5">
+            <p className="text-xs uppercase tracking-widest text-accent">Star Information</p>
 
             {selected ? (
               <>
                 <div className="mt-2 flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-bold text-white">
+                    <h2 className="text-2xl font-bold text-ink">
                       {selected.name || `HIP ${selected.hipId}`}
                     </h2>
-                    <p className="mt-1 text-sm text-slate-400">HIP {selected.hipId}</p>
+                    <p className="mt-1 text-sm text-muted">HIP {selected.hipId}</p>
                   </div>
                   <button
                     onClick={() => {
                       setSelected(null);
                       reset();
                     }}
-                    className="text-xs text-slate-400 hover:text-white"
+                    className="text-xs text-muted hover:text-ink"
                   >
                     Clear
                   </button>
@@ -256,18 +257,18 @@ export default function ConstellationPage() {
                     ["Right Ascension", selected.ra],
                     ["Declination", selected.dec],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg bg-slate-950 p-3">
-                      <p className="text-xs text-slate-400">{label}</p>
-                      <p className="mt-1 font-semibold text-amber-300">{value}</p>
+                    <div key={label} className="rounded-lg bg-night p-3">
+                      <p className="text-xs text-muted">{label}</p>
+                      <p className="mt-1 font-semibold text-accent">{value}</p>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <div className="mt-4 rounded-xl bg-slate-950 p-5 text-center">
-                <p className="text-amber-300">✦</p>
-                <p className="mt-2 font-semibold text-white">Select a star to explore</p>
-                <p className="mt-1 text-sm text-slate-400">
+              <div className="mt-4 rounded-xl bg-night p-5 text-center">
+                <p className="text-accent">✦</p>
+                <p className="mt-2 font-semibold text-ink">Select a star to explore</p>
+                <p className="mt-1 text-sm text-muted">
                   Click any star in the 3D constellation to discover its astronomical
                   information.
                 </p>
@@ -276,16 +277,16 @@ export default function ConstellationPage() {
           </div>
 
           {/* BRIGHTNESS EXPLORER */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <h2 className="text-lg font-bold text-amber-300">Brightness Explorer</h2>
-            <p className="mt-1 text-sm text-slate-400">
+          <div className="rounded-2xl border border-panel/15 bg-panel/5 p-5">
+            <h2 className="text-lg font-bold text-accent">Brightness Explorer</h2>
+            <p className="mt-1 text-sm text-muted">
               Explore stars by apparent magnitude. Lower magnitude means greater brightness.
             </p>
 
             <label className="mt-5 block">
-              <span className="flex items-center justify-between text-sm text-slate-300">
+              <span className="flex items-center justify-between text-sm text-muted">
                 Maximum magnitude
-                <span className="font-bold text-amber-300">{max}</span>
+                <span className="font-bold text-accent">{max}</span>
               </span>
               <input
                 type="range"
@@ -297,7 +298,7 @@ export default function ConstellationPage() {
                   setMax(Number(event.target.value));
                   reset();
                 }}
-                className="mt-3 w-full accent-amber-400"
+                className="mt-3 w-full accent-accent"
               />
             </label>
 
@@ -306,36 +307,36 @@ export default function ConstellationPage() {
                 ["Matching Stars", data.brightness.results.length],
                 ["Nodes Visited", data.brightness.visited],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-lg bg-slate-950 p-3">
-                  <p className="text-xs text-slate-400">{label}</p>
-                  <p className="mt-1 text-2xl font-bold text-amber-300">{value}</p>
+                <div key={label} className="rounded-lg bg-night p-3">
+                  <p className="text-xs text-muted">{label}</p>
+                  <p className="mt-1 text-2xl font-bold text-accent">{value}</p>
                 </div>
               ))}
             </div>
 
             <div className="mt-4">
-              <p className="mb-2 text-xs text-slate-400">Highlighted stars</p>
+              <p className="mb-2 text-xs text-muted">Highlighted stars</p>
               <div className="flex flex-wrap gap-2">
                 {data.brightness.results.length > 0 ? (
                   data.brightness.results.map((name) => (
                     <span
                       key={name}
-                      className="rounded-full border border-sky-400/20 bg-sky-400/10 px-3 py-1 text-xs text-sky-300"
+                      className="rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-xs text-accent"
                     >
                       {name}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-slate-500">No matching stars.</span>
+                  <span className="text-xs text-muted/70">No matching stars.</span>
                 )}
               </div>
             </div>
           </div>
 
           {/* GRAPH TRAVERSAL OVERVIEW */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <h2 className="text-lg font-bold text-amber-300">Graph Traversal Overview</h2>
-            <p className="mt-1 text-sm text-slate-400">
+          <div className="rounded-2xl border border-panel/15 bg-panel/5 p-5">
+            <h2 className="text-lg font-bold text-accent">Graph Traversal Overview</h2>
+            <p className="mt-1 text-sm text-muted">
               Visualize how graph traversal algorithms explore connected stars.
             </p>
 
@@ -348,20 +349,20 @@ export default function ConstellationPage() {
               </button>
               <button
                 onClick={reset}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800"
+                className="rounded-lg border border-panel/20 px-4 py-2 text-sm hover:bg-panel/10"
               >
                 Reset
               </button>
             </div>
 
-            <div className="mt-5 rounded-lg bg-slate-950 p-4">
-              <div className="flex justify-between text-xs text-slate-400">
+            <div className="mt-5 rounded-lg bg-night p-4">
+              <div className="flex justify-between text-xs text-muted">
                 <span>Traversal progress</span>
                 <span>{seen.length}/{order.length}</span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-panel/10">
                 <div
-                  className="h-full rounded-full bg-amber-400 transition-all duration-300"
+                  className="h-full rounded-full bg-accent transition-all duration-300"
                   style={{ width: order.length ? `${(seen.length / order.length) * 100}%` : "0%" }}
                 />
               </div>
@@ -370,20 +371,20 @@ export default function ConstellationPage() {
                   seen.map((name, index) => (
                     <span
                       key={`${name}-${index}`}
-                      className="rounded-lg bg-amber-400/10 px-3 py-2 text-xs text-amber-300"
+                      className="rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent"
                     >
                       {name}
                     </span>
                   ))
                 ) : (
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted/70">
                     Run BFS or DFS to see the traversal order.
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="mt-3 flex justify-between text-xs text-slate-400">
+            <div className="mt-3 flex justify-between text-xs text-muted">
               <span>
                 Algorithm: {playing ? "Running" : order.length ? "Completed" : "Not started"}
               </span>
@@ -404,16 +405,16 @@ export default function ConstellationPage() {
       </section>
 
       {/* QUIZ */}
-      <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-slate-900 p-5">
+      <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/20 bg-panel/5 p-5">
         <div>
-          <h2 className="text-lg font-bold text-white">Ready to test your knowledge?</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <h2 className="text-lg font-bold text-ink">Ready to test your knowledge?</h2>
+          <p className="mt-1 text-sm text-muted">
             Complete the constellation quiz to unlock your next discovery.
           </p>
         </div>
         <Link
           href={`/constellations/${slug}/quiz`}
-          className="rounded-lg bg-amber-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-amber-300"
+          className="rounded-lg bg-accent px-5 py-3 font-semibold text-accent-ink transition hover:brightness-110"
         >
           Take the quiz →
         </Link>

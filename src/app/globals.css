@@ -1,26 +1,69 @@
+/* Fonts: to change one, edit this link and the two --font lines below. */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Quicksand:wght@400;600;700&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* THE THEME: change colours and fonts here only. */
+@theme static {
+  --color-night: #020617;      /* sky background */
+  --color-panel: #ffffff;      /* glass box tint */
+  --color-ink: #f1f5f9;        /* main text */
+  --color-muted: #cbd5e1;      /* soft text */
+  --color-accent: #CBD5E1;/* buttons, focus, logo glow */
+  --color-accent-ink: #020617; /* text on buttons */
+  --color-shine: #ffffff;     /* light part of the logo */
+  --color-star: #ffffff;       /* stars and meteors */
+  --color-danger: #f87171;     /* errors */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-logo: "Cinzel Decorative", serif;
+  --font-body: "Quicksand", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+/* Pearl-white text with a soft celestial shimmer. */
+.logo-text {
+  font-family: var(--font-logo);
+  background: linear-gradient(
+    110deg,
+    #cbd5e1 25%,
+    #ffffff 45%,
+    #e0f2fe 50%,
+    #ffffff 55%,
+    #cbd5e1 75%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 4s linear infinite;
+}
+
+/* The glow goes on the parent, so it follows the letter shapes. */
+.logo-glow {
+  filter:
+    drop-shadow(0 0 5px rgba(255, 255, 255, 0.8))
+    drop-shadow(0 0 14px rgba(186, 230, 253, 0.5))
+    drop-shadow(0 0 25px rgba(255, 255, 255, 0.2));
+}
+
+.logo-star {
+  fill: var(--color-shine);
+  animation: twinkle 2.5s ease-in-out infinite;
+}
+
+@keyframes shine {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+@keyframes twinkle {
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-text, .logo-star { animation: none; }
 }
