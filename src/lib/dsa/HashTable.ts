@@ -63,6 +63,11 @@ export class HashTable<V> {
     return true;
   }
 
+  /** The keys in each bucket, for display. */
+  bucketKeys(): string[][] {
+    return this.buckets.map((chain) => chain.map((e) => e.key));
+  }
+
   get size(): number {
     return this.count;
   }

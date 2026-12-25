@@ -1,4 +1,8 @@
 import { HashTable } from "./HashTable";
+import { MinHeap } from "./MinHeap";
+
+// Called at each visit with the current star and what is still waiting.
+type OnStep = (current: string, waiting: string[]) => void;
 
 /** Undirected graph stored as an adjacency list. Vertices are star ids. */
 export class Graph {
@@ -30,7 +34,7 @@ export class Graph {
   }
 
   /** Breadth-first: visits stars level by level, using a queue. */
-  bfs(start: string): string[] {
+  bfs(start: string, onStep?: OnStep): string[] {
     if (!this.adjacency.get(start)) return [];
     const visited = new HashTable<boolean>();
     visited.set(start, true);
@@ -43,23 +47,63 @@ export class Graph {
           queue.push(next);
         }
       }
+      onStep?.(queue[head], queue.slice(head + 1));
     }
     return queue;
   }
 
   /** Depth-first: follows one path as far as it can, then backtracks. */
-  dfs(start: string): string[] {
+  dfs(start: string, onStep?: OnStep): string[] {
     if (!this.adjacency.get(start)) return [];
     const visited = new HashTable<boolean>();
     const order: string[] = [];
+    const path: string[] = []; // mirrors the recursion stack
     const walk = (id: string): void => {
       visited.set(id, true);
       order.push(id);
+      path.push(id);
+      onStep?.(id, [...path]);
       for (const next of this.neighbors(id)) {
         if (!visited.get(next)) walk(next);
       }
+      path.pop();
     };
     walk(start);
     return order;
+  }
+
+  /** Dijkstra's shortest path, using the MinHeap as its priority queue. */
+  shortestPath(start: string, target: string, weight: (a: string, b: string) => number) {
+    const best = new HashTable<number>();
+    const previous = new HashTable<string>();
+    const done = new HashTable<boolean>();
+    const heap = new MinHeap<{ id: string; distance: number }>((e) => e.distance);
+    let processed = 0;
+
+    if (this.adjacency.get(start)) {
+      best.set(start, 0);
+      heap.insert({ id: start, distance: 0 });
+    }
+
+    while (heap.size > 0) {
+      const { id, distance } = heap.extractMin()!;
+      if (done.get(id)) continue; // an older, longer entry
+      done.set(id, true);
+      processed++;
+      if (id === target) {
+        const path = [id];
+        for (let p = previous.get(id); p !== undefined; p = previous.get(p)) path.unshift(p);
+        return { path, distance, processed };
+      }
+      for (const next of this.neighbors(id)) {
+        const candidate = distance + weight(id, next);
+        if (!done.get(next) && candidate < (best.get(next) ?? Infinity)) {
+          best.set(next, candidate);
+          previous.set(next, id);
+          heap.insert({ id: next, distance: candidate });
+        }
+      }
+    }
+    return { path: [] as string[], distance: Infinity, processed };
   }
 }

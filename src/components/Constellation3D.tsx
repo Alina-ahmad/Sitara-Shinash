@@ -1,0 +1,321 @@
+"use client";
+
+import { useMemo } from "react";
+import { Canvas } from "@react-three/fiber";
+import {
+  OrbitControls,
+  Stars as BackgroundStars,
+  Line,
+  Html,
+} from "@react-three/drei";
+
+export type Star = {
+  hipId: number;
+  name: string;
+  ra: number;
+  dec: number;
+  magnitude: number;
+};
+
+type Position = [number, number, number];
+
+interface Props {
+  stars: Star[];
+  lines: number[][];
+  selectedHipId: number | null;
+  seenStars: string[];
+  highlightedStars: string[];
+  onSelect: (star: Star) => void;
+}
+
+function getPosition(star: Star, centerRa: number): Position {
+  const ra = (star.ra * Math.PI) / 180 - centerRa;
+  const dec = (star.dec * Math.PI) / 180;
+  const radius = 8;
+
+  return [
+    -radius * Math.cos(dec) * Math.sin(ra),
+    radius * Math.sin(dec),
+    radius * Math.cos(dec) * Math.cos(ra),
+  ];
+}
+
+function StarPoint({
+  star,
+  position,
+  selected,
+  seen,
+  bright,
+  onSelect,
+}: {
+  star: Star;
+  position: Position;
+  selected: boolean;
+  seen: boolean;
+  bright: boolean;
+  onSelect: () => void;
+}) {
+  const size = Math.max(
+    0.045,
+    0.07 + (6 - star.magnitude) * 0.018
+  );
+
+  const color = selected
+    ? "#fbbf24"
+    : seen
+      ? "#a3e635"
+      : bright
+        ? "#38bdf8"
+        : "#ffffff";
+
+  return (
+    <group position={position}>
+      {/* Glow */}
+      {(selected || seen || bright) && (
+        <mesh>
+          <sphereGeometry args={[size * 3, 20, 20]} />
+          <meshBasicMaterial
+            color={color}
+            transparent
+            opacity={selected ? 0.2 : 0.12}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
+      {/* Main star */}
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
+      >
+        <sphereGeometry args={[size, 24, 24]} />
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={
+            selected ? 3 : seen ? 2 : bright ? 1.8 : 0.8
+          }
+          transparent
+          opacity={selected || seen || bright ? 1 : 0.75}
+        />
+      </mesh>
+
+      {/* Selection ring */}
+      {selected && (
+        <mesh>
+          <ringGeometry args={[size * 1.8, size * 2.1, 32]} />
+          <meshBasicMaterial
+            color="#fbbf24"
+            side={2}
+            transparent
+            opacity={0.9}
+          />
+        </mesh>
+      )}
+
+      {/* Selected star name */}
+      {selected && (
+        <Html
+          position={[0, size * 3, 0]}
+          center
+          distanceFactor={12}
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="whitespace-nowrap rounded-md border border-amber-400/40 bg-slate-950/95 px-3 py-1.5 text-xs font-semibold text-amber-300 shadow-lg">
+            {star.name}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+export default function Constellation3D({
+  stars,
+  lines,
+  selectedHipId,
+  seenStars,
+  highlightedStars,
+  onSelect,
+}: Props) {
+  const positions = useMemo(() => {
+    if (!stars.length) {
+      return new Map<number, Position>();
+    }
+
+    const radians = stars.map(
+      (star) => (star.ra * Math.PI) / 180
+    );
+
+    // Circular average handles RA wrapping around 0°/360°.
+    const centerRa = Math.atan2(
+      radians.reduce((sum, angle) => sum + Math.sin(angle), 0),
+      radians.reduce((sum, angle) => sum + Math.cos(angle), 0)
+    );
+
+    return new Map(
+      stars.map((star) => [
+        star.hipId,
+        getPosition(star, centerRa),
+      ])
+    );
+  }, [stars]);
+
+  const seenSet = useMemo(
+    () => new Set(seenStars),
+    [seenStars]
+  );
+
+  const highlightedSet = useMemo(
+    () => new Set(highlightedStars),
+    [highlightedStars]
+  );
+
+  const visitedConnections = useMemo(() => {
+    const starMap = new Map(
+      stars.map((star) => [star.hipId, star])
+    );
+
+    return new Set(
+      lines
+        .filter(([a, b]) => {
+          const starA = starMap.get(a);
+          const starB = starMap.get(b);
+
+          return (
+            starA &&
+            starB &&
+            seenSet.has(starA.name) &&
+            seenSet.has(starB.name)
+          );
+        })
+        .map(([a, b]) => `${a}-${b}`)
+    );
+  }, [lines, stars, seenSet]);
+
+  return (
+    <div className="w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl">
+      <Canvas
+        camera={{
+          position: [0, 0, 19],
+          fov: 50,
+          near: 0.1,
+          far: 200,
+        }}
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+        style={{
+          height: "600px",
+          width: "100%",
+          cursor: "grab",
+        }}
+      >
+        <color attach="background" args={["#020617"]} />
+
+        <ambientLight intensity={0.7} />
+        <pointLight position={[10, 10, 10]} intensity={2} />
+
+        {/* Background star field */}
+        <BackgroundStars
+          radius={80}
+          depth={50}
+          count={1800}
+          factor={4}
+          saturation={0}
+          fade
+          speed={0.5}
+        />
+
+        {/* Constellation connections */}
+        {lines.map(([a, b], index) => {
+          const start = positions.get(a);
+          const end = positions.get(b);
+
+          if (!start || !end) return null;
+
+          const visited =
+            visitedConnections.has(`${a}-${b}`) ||
+            visitedConnections.has(`${b}-${a}`);
+
+          return (
+            <Line
+              key={`${a}-${b}-${index}`}
+              points={[start, end]}
+              color={visited ? "#fbbf24" : "#64748b"}
+              lineWidth={visited ? 2 : 1.2}
+              transparent
+              opacity={visited ? 0.95 : 0.55}
+            />
+          );
+        })}
+
+        {/* Interactive stars */}
+        {stars.map((star) => {
+          const position = positions.get(star.hipId);
+
+          if (!position) return null;
+
+          return (
+            <StarPoint
+              key={star.hipId}
+              star={star}
+              position={position}
+              selected={selectedHipId === star.hipId}
+              seen={seenSet.has(star.name)}
+              bright={highlightedSet.has(star.name)}
+              onSelect={() => onSelect(star)}
+            />
+          );
+        })}
+
+        {/* Camera controls */}
+        <OrbitControls
+          makeDefault
+          enableRotate
+          enableZoom
+          enablePan
+          enableDamping
+          dampingFactor={0.06}
+          rotateSpeed={0.7}
+          zoomSpeed={0.8}
+          panSpeed={0.7}
+          minDistance={10}
+          maxDistance={35}
+        />
+      </Canvas>
+
+      {/* Controls guide */}
+      <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-400">
+        <span>🖱 Drag to rotate</span>
+        <span>🔍 Scroll to zoom</span>
+        <span>↔ Right-click to pan</span>
+        <span>⭐ Click a star to explore</span>
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap justify-center gap-5 border-t border-slate-800 px-4 py-3 text-xs text-slate-400">
+        <span className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+          Selected
+        </span>
+
+        <span className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-lime-400" />
+          Visited
+        </span>
+
+        <span className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
+          Bright stars
+        </span>
+
+        <span className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-white" />
+          Other stars
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -43,6 +43,18 @@ export class BinarySearchTree<V> {
     return [];
   }
 
+  /** The keys compared while looking for this key. */
+  searchPath(key: number): number[] {
+    const path: number[] = [];
+    let current = this.root;
+    while (current) {
+      path.push(current.key);
+      if (key === current.key) break;
+      current = key < current.key ? current.left : current.right;
+    }
+    return path;
+  }
+
   /** Values with min <= key <= max, in ascending key order (brightest first). */
   range(min: number, max: number) {
     const results: V[] = [];
