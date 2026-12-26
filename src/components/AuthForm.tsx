@@ -60,6 +60,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       <StarrySky />
 
       <form
+        method="post"
         onSubmit={handleSubmit}
         className="relative flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-panel/15 bg-panel/5 p-8 text-center shadow-2xl backdrop-blur-md"
       >
