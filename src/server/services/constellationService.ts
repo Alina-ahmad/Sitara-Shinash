@@ -43,5 +43,6 @@ export async function exploreConstellation(slug: string, options: Options) {
     bfs: graph.bfs(start).map(toName),
     dfs: graph.dfs(start).map(toName),
     brightness: byBrightness.range(options.min, options.max),
+    lesson: constellation.lesson,
   };
 }

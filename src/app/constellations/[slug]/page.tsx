@@ -394,7 +394,7 @@ export default function ConstellationPage() {
         </section>
       </div>
 
-      {/* FULL-WIDTH DSA LAB */}
+      {/* FULL-WIDTH DSA LAB
       <section className="mt-10">
         <DSALab
           stars={data.stars}
@@ -402,7 +402,7 @@ export default function ConstellationPage() {
           selectedHipId={selected?.hipId ?? null}
           onSelect={selectStarById}
         />
-      </section>
+      </section> */}
 
       {/* QUIZ */}
       <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/20 bg-panel/5 p-5">
@@ -419,6 +419,9 @@ export default function ConstellationPage() {
           Take the quiz →
         </Link>
       </section>
+      <Link href={`/constellations/${slug}/lesson`} className="mt-4 inline-block underline">
+      Learn the constellation →
+      </Link>
     </main>
   );
 }
