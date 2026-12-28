@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/hashTable.test.ts tests/binarySearchTree.test.ts tests/graph.test.ts tests/minHeap.test.ts"
+    "test": "tsx --test tests/hashTable.test.ts tests/binarySearchTree.test.ts tests/graph.test.ts tests/minHeap.test.ts tests/trie.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

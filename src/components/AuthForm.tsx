@@ -40,7 +40,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       const data = await res.json();
 
       if (res.ok) {
-        router.push("/constellations/orion");
+        router.push("/");
         router.refresh();
       } else {
         setError(data.error || "Something went wrong.");
