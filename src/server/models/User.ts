@@ -13,6 +13,7 @@ export interface IUser {
   email: string;
   password: string;
   xp: number;
+  username?: string;
   level: number;
   language: "en" | "ur";
   unlockedConstellations: string[];
@@ -53,7 +54,8 @@ const UserSchema = new Schema<IUser>(
 
     xp: { type: Number, default: 0, min: 0, index: -1 },
     level: { type: Number, default: 1, min: 1 },
-
+    username: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
+    
     language: {
       type: String,
       enum: ["en", "ur"],

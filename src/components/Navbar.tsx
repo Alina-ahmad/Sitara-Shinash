@@ -14,6 +14,8 @@ export default function NavBar() {
       <div className="flex gap-5">
         <Link href="/" className="hover:text-accent">Constellations</Link>
         <Link href="/calendar" className="hover:text-accent">Sky Calendar</Link>
+        <Link href="/station" className="hover:text-accent">My Space Station</Link>
+        <Link href="/leaderboard" className="hover:text-accent">Leaderboard</Link>
         <button onClick={logout} className="hover:text-accent">Log out</button>
       </div>
     </nav>

@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/constellations/:path*"],
+  matcher: ["/constellations/:path*", "/station", "/leaderboard"],
 };
