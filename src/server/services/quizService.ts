@@ -84,23 +84,7 @@ export async function submitQuiz(
   result.passed = result.passed || passed;
 
   // Unlock the next constellation after passing.
-  let unlocked: string | null = null;
-
-  if (passed) {
-    const next = await Constellation.findOne({
-      order: { $gt: current.order },
-    })
-      .sort({ order: 1 })
-      .lean();
-
-    if (
-      next &&
-      !user.unlockedConstellations.includes(next.slug)
-    ) {
-      user.unlockedConstellations.push(next.slug);
-      unlocked = next.slug;
-    }
-  }
+  
 
   await user.save();
 
@@ -108,6 +92,6 @@ export async function submitQuiz(
     score,
     passed,
     correct,
-    unlocked,
+   
   };
 }

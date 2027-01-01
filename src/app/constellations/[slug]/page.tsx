@@ -10,6 +10,7 @@ import NavBar from "@/components/Navbar";
 import StarrySky from "@/components/StarrySky";
 import DSALab from "@/components/DSALab";
 import type { Star } from "@/components/Constellation3D";
+import NextStep from "@/components/NextStep";
 
 const Constellation3D = dynamic(() => import("@/components/Constellation3D"), {
   ssr: false,
@@ -161,10 +162,7 @@ export default function ConstellationPage() {
       {/* What to do next */}
       <div className="relative flex flex-wrap justify-center gap-4 p-4">
         <Link href={`/constellations/${slug}/lesson`} className={pill}>Read the lesson</Link>
-        <Link href={`/constellations/${slug}/quiz`}
-          className="rounded-full bg-accent px-5 py-1 text-sm font-semibold text-accent-ink">
-          Take the quiz →
-        </Link>
+        <NextStep slug={slug} />
         <button className={pill} onClick={() => setShowLab(!showLab)}>
           {showLab ? "Hide DSA Lab" : "Open DSA Lab"}
         </button>

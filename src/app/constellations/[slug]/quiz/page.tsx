@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import NavBar from "@/components/Navbar";
+import StarrySky from "@/components/StarrySky";
+import NextStep from "@/components/NextStep";
 
 type Question = { prompt: string; options: string[] };
-type Result = { score: number; passed: boolean; correct: boolean[]; unlocked: string | null };
+type Result = { score: number; passed: boolean; correct: boolean[] };
 
 export default function QuizPage() {
   const { slug } = useParams<{ slug: string }>();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<number[]>([]); // chosen option per question
+  const [current, setCurrent] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
 
@@ -24,9 +28,9 @@ export default function QuizPage() {
       .catch(() => setError("Unable to load the quiz."));
   }, [slug]);
 
-  function choose(question: number, option: number) {
+  function choose(option: number) {
     const next = [...answers]; // copy, never edit state directly
-    next[question] = option;
+    next[current] = option;
     setAnswers(next);
   }
 
@@ -46,59 +50,91 @@ export default function QuizPage() {
     }
   }
 
-  const answered = answers.filter((a) => a !== undefined).length;
-  const button = "rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50";
+  function retake() {
+    setResult(null);
+    setAnswers([]);
+    setCurrent(0);
+  }
+
+  const question = questions[current];
+  const last = current === questions.length - 1;
+  const answered = questions.every((_, i) => answers[i] !== undefined);
+  const name = slug.replace(/-/g, " ");
+  const solid = "rounded-full bg-accent px-5 py-2 font-semibold text-accent-ink disabled:opacity-40";
+  const outline = "rounded-full border border-panel/20 px-5 py-2 text-sm hover:border-accent disabled:opacity-30";
 
   return (
-    <main className="min-h-screen bg-slate-950 p-4 text-slate-100 md:p-8">
-      <div className="mx-auto max-w-2xl">
-        <Link href={`/constellations/${slug}`} className="underline">← Back to the sky</Link>
-        <h1 className="my-4 text-3xl font-bold capitalize text-amber-300">{slug} Quiz</h1>
-        {error && <p className="mb-4 text-red-400">{error}</p>}
+    <main className="relative flex h-dvh flex-col overflow-hidden bg-night text-ink">
+      <StarrySky />
+      <NavBar />
 
-        {questions.map((q, i) => (
-          <fieldset key={q.prompt} disabled={result !== null}
-            className="mb-4 rounded-xl border border-slate-800 bg-slate-900 p-4">
-            <legend className="font-semibold">{i + 1}. {q.prompt}</legend>
-            {q.options.map((option, j) => (
-              <label key={option} className="mt-2 flex gap-2">
-                <input type="radio" name={`q${i}`} checked={answers[i] === j}
-                  onChange={() => choose(i, j)} />
-                {option}
-              </label>
-            ))}
-            {result && (
-              <p className={result.correct[i] ? "mt-2 text-green-400" : "mt-2 text-red-400"}>
-                {result.correct[i] ? "✓ Correct" : "✗ Incorrect"}
-              </p>
-            )}
-          </fieldset>
-        ))}
+      <div className="relative flex min-h-0 flex-1 flex-col items-center gap-3 p-4 text-center">
+        <Link href={`/constellations/${slug}`} className={`${outline} self-start capitalize`}>
+          ← Back to {name}
+        </Link>
+        <h1 className="logo-text text-2xl font-bold capitalize">{name} Quiz (1/3)</h1>
+        {error && <p className="text-danger">{error}</p>}
+        {!question && !error && <p className="text-muted">Loading...</p>}
 
-        {result ? (
-          <div className="rounded-xl bg-slate-900 p-4">
-            <p className="text-2xl font-bold">
-              {result.score}% · {result.passed ? "Passed 🎉" : "Try again"}
-            </p>
-            {result.unlocked && (
-              <p className="mt-2">
-                Unlocked:{" "}
-                <Link href={`/constellations/${result.unlocked}`} className="capitalize underline">
-                  {result.unlocked}
-                </Link>
-              </p>
+        {question && (
+          <section className="min-h-0 w-full max-w-xl overflow-y-auto rounded-3xl border border-panel/15 bg-panel/5 p-6 backdrop-blur-md">
+            {result ? (
+              <>
+                <p className="text-4xl font-bold text-accent">{result.score}%</p>
+                <p className="mt-1">{result.passed ? "Passed! Now trace it." : "Not yet. Try again."}</p>
+                <ul className="my-4 space-y-1 text-left text-sm">
+                  {questions.map((q, i) => (
+                    <li key={q.prompt} className={result.correct[i] ? "text-muted" : "text-danger"}>
+                      {result.correct[i] ? "✓" : "✗"} {q.prompt}
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <button className={outline} onClick={retake}>Retake quiz</button>
+                  {result.passed && <NextStep slug={slug} />}
+                  <Link href="/" className={outline}>Back to my sky</Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs uppercase tracking-widest text-muted">
+                  Question {current + 1} of {questions.length}
+                </p>
+                <h2 className="my-4 text-xl font-bold">{question.prompt}</h2>
+                <div className="flex flex-col gap-2">
+                  {question.options.map((option, j) => (
+                    <button key={option} onClick={() => choose(j)} aria-pressed={answers[current] === j}
+                      className={`rounded-full border px-4 py-2 transition ${
+                        answers[current] === j
+                          ? "border-accent bg-accent text-accent-ink"
+                          : "border-panel/20 hover:border-accent"
+                      }`}>
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-6 flex items-center justify-between">
+                  <button className={outline} disabled={current === 0} onClick={() => setCurrent(current - 1)}>
+                    Back
+                  </button>
+                  <div className="flex gap-2" aria-hidden="true">
+                    {questions.map((q, i) => (
+                      <span key={q.prompt}
+                        className={`h-2 w-2 rounded-full ${i === current ? "bg-ink" : "bg-muted/30"}`} />
+                    ))}
+                  </div>
+                  {last ? (
+                    <button className={solid} disabled={!answered} onClick={submit}>Submit</button>
+                  ) : (
+                    <button className={solid} disabled={answers[current] === undefined}
+                      onClick={() => setCurrent(current + 1)}>
+                      Next
+                    </button>
+                  )}
+                </div>
+              </>
             )}
-            <button className={`${button} mt-3`}
-              onClick={() => { setResult(null); setAnswers([]); }}>
-              Retake quiz
-            </button>
-          </div>
-        ) : (
-          questions.length > 0 && (
-            <button className={button} disabled={answered < questions.length} onClick={submit}>
-              Submit ({answered}/{questions.length})
-            </button>
-          )
+          </section>
         )}
       </div>
     </main>

@@ -17,6 +17,7 @@ export interface IUser {
   level: number;
   language: "en" | "ur";
   unlockedConstellations: string[];
+  tracedConstellations: string[];
   quizResults: IQuizResult[];
   achievements: string[];
   currentStreak: number;
@@ -66,6 +67,8 @@ const UserSchema = new Schema<IUser>(
       type: [String],
       default: ["orion"],
     },
+
+    tracedConstellations: { type: [String], default: [] },
 
     quizResults: {
       type: [QuizResultSchema],
